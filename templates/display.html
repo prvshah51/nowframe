@@ -111,6 +111,18 @@ screen. One second is recommended.
 </label>
 
 <label>
+Animation frame rate (FPS)
+<input type="number" name="animation_fps"
+value="{{ settings.NOWFRAME_ANIMATION_FPS }}"
+min="5" max="60" step="1" required>
+<span class="help">
+Controls progress and region-animation smoothness. Twenty FPS is the
+universal default; 30 FPS works well on the tested Pi Zero 2 W.
+Full-screen crossfades may remain slower.
+</span>
+</label>
+
+<label>
 Clock background darkening (0–1)
 <input type="number" name="clock_darken"
 value="{{ settings.NOWFRAME_CLOCK_BACKGROUND_DARKEN }}"

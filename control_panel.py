@@ -682,6 +682,12 @@ def display():
                     0,
                     10,
                 ),
+                "NOWFRAME_ANIMATION_FPS": number(
+                    "animation_fps",
+                    "Animation frame rate",
+                    5,
+                    60,
+                ),
                 "NOWFRAME_CLOCK_BACKGROUND_DARKEN": number(
                     "clock_darken",
                     "Clock background darkening",

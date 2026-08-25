@@ -243,9 +243,12 @@ Higher blur values soften the background. Saturation, contrast, and brightness u
 ## Performance logging
 
 ```python
+ANIMATION_FPS = 20.0
 PERFORMANCE_LOGGING = True
 PERFORMANCE_REPORT_SECONDS = 5.0
 ```
+
+`ANIMATION_FPS` controls progress and region-animation smoothness. The universal default is 20 FPS. The tested Pi Zero 2 W can sustain 30 FPS with moderate CPU use, while full-screen crossfades remain limited by framebuffer bandwidth.
 
 Disable performance reporting for quieter logs:
 

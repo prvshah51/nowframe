@@ -19,6 +19,7 @@ from config import (
     CROSSFADE_STEPS,
     PERFORMANCE_LOGGING,
     PERFORMANCE_REPORT_SECONDS,
+    ANIMATION_FPS,
     DISPLAY_POWER_BACKEND,
     DISPLAY_POWER_WAKE_DELAY,
     DISPLAY_POWER_COMMAND_TIMEOUT
@@ -46,6 +47,10 @@ display_power.wake(
 
 
 current_screen = None
+
+animation_frame_seconds = 1.0 / ANIMATION_FPS
+
+print("Animation target:", ANIMATION_FPS, "FPS")
 
 
 last_report = time.monotonic()
@@ -185,7 +190,12 @@ while True:
         if update is None:
 
             time.sleep(
-                0.05
+                max(
+                    animation_frame_seconds
+                    -
+                    (time.monotonic() - loop_start),
+                    0.0
+                )
             )
 
             continue
@@ -375,7 +385,12 @@ while True:
 
 
         time.sleep(
-            0.05
+            max(
+                animation_frame_seconds
+                -
+                (time.monotonic() - loop_start),
+                0.0
+            )
         )
 
 

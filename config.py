@@ -443,6 +443,16 @@ BACKGROUND_DITHER = _BACKGROUND["dither"]
 
 PERFORMANCE_LOGGING = True
 
+# Target rate for progress and other region animations.
+# Full-screen transitions may run slower on limited hardware.
+
+ANIMATION_FPS = environment_float(
+    "NOWFRAME_ANIMATION_FPS",
+    20.0,
+    minimum=5.0,
+    maximum=60.0
+)
+
 # Print performance statistics every N seconds.
 
 PERFORMANCE_REPORT_SECONDS = 5.0
