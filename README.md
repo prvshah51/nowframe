@@ -16,7 +16,7 @@ NowFrame turns a Raspberry Pi and HDMI display into a dedicated music display wi
 - Locally interpolated progress updates
 - Transparent, contrast-aware Spotify Codes
 - Validated Spotify Code caching
-- Idle clock and automatic black-screen modes
+- Idle clock, black-screen modes, and optional physical HDMI standby
 - Recovery from temporary Spotify or network failures
 - Adaptive Spotify polling and quota cooldown handling
 - Optional approved playback-device filtering
@@ -154,6 +154,8 @@ SPOTIFY_CODE_ENABLED = True
 GLOW_ENABLED = True
 IDLE_DISPLAY_MODE = "clock_album"
 IDLE_BLACK_TIMEOUT = 600
+DISPLAY_POWER_BACKEND = "black"
+DISPLAY_POWER_WAKE_DELAY = 1.0
 CROSSFADE_ENABLED = True
 PERFORMANCE_LOGGING = True
 ```

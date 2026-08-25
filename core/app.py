@@ -154,7 +154,8 @@ class NowFrameApp:
             return {
                 "type": "full",
                 "image": frame,
-                "transition": "mode"
+                "transition": "mode",
+                "power_off_after": True
             }
 
         self._refresh_spotify_async()
@@ -477,7 +478,8 @@ class NowFrameApp:
                 return {
                     "type": "full",
                     "image": frame,
-                    "transition": "mode"
+                    "transition": "mode",
+                    "power_off_after": True
                 }
 
 
@@ -534,7 +536,8 @@ class NowFrameApp:
             return {
                 "type": "full",
                 "image": frame,
-                "transition": "mode"
+                "transition": "mode",
+                "power_off_after": True
             }
 
 

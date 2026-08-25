@@ -80,6 +80,37 @@ display indefinitely.
 </label>
 
 <label>
+Physical display power
+<select name="display_power_backend">
+<option value="black"
+{% if settings.NOWFRAME_DISPLAY_POWER_BACKEND == "black" %}selected{% endif %}>
+Black frame (universal)
+</option>
+<option value="vcgencmd"
+{% if settings.NOWFRAME_DISPLAY_POWER_BACKEND == "vcgencmd" %}selected{% endif %}>
+HDMI standby via vcgencmd (Raspberry Pi)
+</option>
+</select>
+<span class="help">
+Black frame works with every display but may leave an LCD backlight
+visible. HDMI standby cuts the HDMI signal on compatible Raspberry Pi
+setups. If power control fails, NowFrame keeps the black-frame fallback.
+Test HDMI standby before relying on it.
+</span>
+</label>
+
+<label>
+Display wake delay (seconds)
+<input type="number" name="display_power_wake_delay"
+value="{{ settings.NOWFRAME_DISPLAY_POWER_WAKE_DELAY }}"
+min="0" max="10" step="0.1" required>
+<span class="help">
+How long NowFrame waits after restoring HDMI before drawing the next
+screen. One second is recommended.
+</span>
+</label>
+
+<label>
 Clock background darkening (0–1)
 <input type="number" name="clock_darken"
 value="{{ settings.NOWFRAME_CLOCK_BACKGROUND_DARKEN }}"

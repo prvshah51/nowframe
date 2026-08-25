@@ -126,6 +126,23 @@ IDLE_BLACK_TIMEOUT = 600
 
 switches to black after ten minutes.
 
+## Physical display standby
+
+`````python
+DISPLAY_POWER_BACKEND = "black"
+DISPLAY_POWER_WAKE_DELAY = 1.0
+DISPLAY_POWER_COMMAND_TIMEOUT = 5.0
+`````
+
+Available backends:
+
+- `"black"` draws a universal black frame. It works with every display, but an LCD backlight may remain visible.
+- `"vcgencmd"` cuts the HDMI signal on compatible Raspberry Pi framebuffer setups, allowing the display to enter real standby.
+
+When using `vcgencmd`, test both sleep and wake before enabling it permanently. If the command fails, NowFrame logs the error and retains the black-frame fallback.
+
+`DISPLAY_POWER_WAKE_DELAY` controls how long NowFrame waits after restoring HDMI before drawing the next frame.
+
 ## Clock
 
 ```python

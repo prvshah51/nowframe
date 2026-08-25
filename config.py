@@ -233,6 +233,46 @@ IDLE_BLACK_TIMEOUT = environment_optional_seconds(
     600
 )
 
+
+# Optional physical display-power backend.
+#
+# "black"     = universal black-frame fallback
+# "vcgencmd" = cut HDMI output on compatible Raspberry Pis
+
+DISPLAY_POWER_BACKEND = os.environ.get(
+    "NOWFRAME_DISPLAY_POWER_BACKEND",
+    "black"
+).strip().lower()
+
+if DISPLAY_POWER_BACKEND not in (
+    "black",
+    "vcgencmd"
+):
+
+    print(
+        "Invalid NOWFRAME_DISPLAY_POWER_BACKEND; "
+        "using black"
+    )
+
+    DISPLAY_POWER_BACKEND = "black"
+
+
+DISPLAY_POWER_WAKE_DELAY = environment_float(
+    "NOWFRAME_DISPLAY_POWER_WAKE_DELAY",
+    1.0,
+    minimum=0.0,
+    maximum=10.0
+)
+
+
+DISPLAY_POWER_COMMAND_TIMEOUT = environment_float(
+    "NOWFRAME_DISPLAY_POWER_COMMAND_TIMEOUT",
+    5.0,
+    minimum=1.0,
+    maximum=30.0
+)
+
+
 CLOCK_ENABLED = environment_bool(
     "NOWFRAME_CLOCK_ENABLED",
     True

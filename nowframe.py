@@ -9,11 +9,19 @@ from core.v2.display_engine import (
     show_region
 )
 
+from core.v2.display_power import (
+    DisplayPowerController
+)
+
+
 from config import (
     CROSSFADE_ENABLED,
     CROSSFADE_STEPS,
     PERFORMANCE_LOGGING,
-    PERFORMANCE_REPORT_SECONDS
+    PERFORMANCE_REPORT_SECONDS,
+    DISPLAY_POWER_BACKEND,
+    DISPLAY_POWER_WAKE_DELAY,
+    DISPLAY_POWER_COMMAND_TIMEOUT
 )
 
 
@@ -21,6 +29,20 @@ print("NowFrame starting...")
 
 
 app = NowFrameApp()
+
+
+display_power = DisplayPowerController(
+    DISPLAY_POWER_BACKEND,
+    DISPLAY_POWER_WAKE_DELAY,
+    DISPLAY_POWER_COMMAND_TIMEOUT
+)
+
+# Ensure a service restart can recover a display
+# that was previously left in HDMI standby.
+
+display_power.wake(
+    force=True
+)
 
 
 current_screen = None
@@ -169,6 +191,11 @@ while True:
             continue
 
 
+        if display_power.sleeping:
+
+            display_power.wake()
+
+
         if update["type"] == "full":
 
             print(
@@ -237,6 +264,14 @@ while True:
             full_time += (
                 total_full_time
             )
+
+
+        if update.get(
+            "power_off_after",
+            False
+        ):
+
+            display_power.sleep()
 
 
         elif update["type"] == "region":

@@ -183,6 +183,8 @@ def test_display_save(
             "clock_enabled": "on",
             "pause_grace": "12",
             "idle_black_timeout": "never",
+            "display_power_backend": "vcgencmd",
+            "display_power_wake_delay": "1.5",
             "clock_darken": "0.5",
         },
     )
@@ -206,6 +208,14 @@ def test_display_save(
     assert settings[
         "NOWFRAME_IDLE_BLACK_TIMEOUT"
     ] == "never"
+
+    assert settings[
+        "NOWFRAME_DISPLAY_POWER_BACKEND"
+    ] == "vcgencmd"
+
+    assert settings[
+        "NOWFRAME_DISPLAY_POWER_WAKE_DELAY"
+    ] == "1.5"
 
 
 def test_background_save(

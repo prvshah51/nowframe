@@ -643,6 +643,19 @@ def display():
                     "Invalid idle display mode."
                 )
 
+            power_backend = request.form.get(
+                "display_power_backend",
+                "black",
+            )
+
+            if power_backend not in (
+                "black",
+                "vcgencmd",
+            ):
+                raise ValueError(
+                    "Invalid display power backend."
+                )
+
             core.save_changes({
                 "NOWFRAME_AWAY_MODE": (
                     "1"
@@ -662,6 +675,13 @@ def display():
                     3600,
                 ),
                 "NOWFRAME_IDLE_BLACK_TIMEOUT": idle_timeout(),
+                "NOWFRAME_DISPLAY_POWER_BACKEND": power_backend,
+                "NOWFRAME_DISPLAY_POWER_WAKE_DELAY": number(
+                    "display_power_wake_delay",
+                    "Display wake delay",
+                    0,
+                    10,
+                ),
                 "NOWFRAME_CLOCK_BACKGROUND_DARKEN": number(
                     "clock_darken",
                     "Clock background darkening",

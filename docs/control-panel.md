@@ -46,8 +46,8 @@ devices remain listed when offline.
 ### Display
 
 Controls Away mode, idle behavior, clock visibility,
-pause grace time, idle-to-black timeout, and clock
-background darkening.
+pause grace time, idle-to-black timeout, physical display
+standby, wake delay, and clock background darkening.
 
 ### Background
 
