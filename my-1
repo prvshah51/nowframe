@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""
+Minimal Spotify album-art display for a Raspberry Pi framebuffer (/dev/fb0).
+
+- Reads the currently playing track from your Spotify account
+- Downloads the album art URL that Spotify returns with it
+- Draws it centered on the screen (16-bit RGB565 or 32-bit framebuffers)
+
+Usage (first run must be interactive so you can authorize):
+    sudo ~/art/bin/python albumart.py YOUR_CLIENT_ID
+
+Uses PKCE auth, so you do NOT need the Client Secret.
+Spotify app redirect URI must be exactly: http://127.0.0.1:8888/callback
+"""
+import io
+import os
+import sys
+import time
+
+import numpy as np
+import requests
+import spotipy
+from PIL import Image
+from spotipy.oauth2 import SpotifyPKCE
+
+REDIRECT_URI = "http://127.0.0.1:8888/callback"
+SCOPE = "user-read-currently-playing user-read-playback-state"
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".spotify_token")
+FB_DEV = "/dev/fb0"
+FB_SYS = "/sys/class/graphics/fb0"
+POLL_SECONDS = 3
+
+
+def get_client_id():
+    cid = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SPOTIPY_CLIENT_ID", "")
+    cid = cid.strip().strip('"').strip("'")
+    if len(cid) != 32:
+        sys.exit(
+            f"Client ID looks wrong (length {len(cid)}, expected 32 characters).\n"
+            "Copy it again from the Spotify Developer Dashboard -> your app -> Settings."
+        )
+    return cid
+
+
+def fb_info():
+    w, h = (int(x) for x in open(f"{FB_SYS}/virtual_size").read().strip().split(","))
+    bpp = int(open(f"{FB_SYS}/bits_per_pixel").read().strip())
+    try:
+        stride = int(open(f"{FB_SYS}/stride").read().strip())
+    except OSError:
+        stride = w * bpp // 8
+    return w, h, bpp, stride
+
+
+def render(img, w, h, bpp, stride):
+    """Center a square image on a black w x h canvas, return framebuffer bytes."""
+    canvas = Image.new("RGB", (w, h), (0, 0, 0))
+    if img is not None:
+        side = min(w, h)
+        art = img.convert("RGB").resize((side, side), Image.LANCZOS)
+        canvas.paste(art, ((w - side) // 2, (h - side) // 2))
+    a = np.asarray(canvas)
+
+    if bpp == 16:  # RGB565
+        a = a.astype(np.uint16)
+        v = ((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5) | (a[..., 2] >> 3)
+        rows = v.astype("<u2").view(np.uint8).reshape(h, w * 2)
+    elif bpp == 32:  # BGRA
+        out = np.zeros((h, w, 4), dtype=np.uint8)
+        out[..., 0], out[..., 1], out[..., 2] = a[..., 2], a[..., 1], a[..., 0]
+        rows = out.reshape(h, w * 4)
+    else:
+        sys.exit(f"Unsupported framebuffer depth: {bpp} bpp (script handles 16 and 32).")
+
+    padded = np.zeros((h, max(stride, rows.shape[1])), dtype=np.uint8)
+    padded[:, : rows.shape[1]] = rows
+    return padded.tobytes()
+
+
+def draw(img, info):
+    data = render(img, *info)
+    with open(FB_DEV, "r+b", buffering=0) as fb:
+        fb.write(data)
+
+
+def main():
+    client_id = get_client_id()
+    info = fb_info()
+    print(f"Framebuffer: {info[0]}x{info[1]} {info[2]}bpp stride={info[3]}")
+
+    auth = SpotifyPKCE(
+        client_id=client_id,
+        redirect_uri=REDIRECT_URI,
+        scope=SCOPE,
+        cache_path=CACHE,
+        open_browser=False,
+    )
+    sp = spotipy.Spotify(auth_manager=auth)
+
+    last_key = object()
+    while True:
+        try:
+            cur = sp.current_user_playing_track()
+            item = cur.get("item") if cur else None
+            images = (item or {}).get("album", {}).get("images") or []
+
+            if not item or not images:
+                key = None
+            else:
+                key = item["id"] or item["album"]["images"][0]["url"]
+
+            if key != last_key:
+                last_key = key
+                if key is None:
+                    draw(None, info)  # nothing playing -> black screen
+                    print("Nothing playing")
+                else:
+                    url = images[0]["url"]  # largest image (640x640)
+                    r = requests.get(url, timeout=15)
+                    r.raise_for_status()
+                    draw(Image.open(io.BytesIO(r.content)), info)
+                    artists = ", ".join(a["name"] for a in item["artists"])
+                    print(f"Now showing: {item['name']} - {artists}")
+            time.sleep(POLL_SECONDS)
+        except KeyboardInterrupt:
+            break
+        except Exception as e:  # network blips, rate limits, etc.
+            print(f"Error: {e} (retrying in 10s)")
+            time.sleep(10)
+
+
+if __name__ == "__main__":
+    main()
